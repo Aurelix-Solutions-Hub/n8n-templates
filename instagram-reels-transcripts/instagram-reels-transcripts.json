@@ -1,0 +1,290 @@
+{
+  "name": "Daily Instagram Reels Transcript Scraper results to Google Sheets",
+  "nodes": [
+    {
+      "id": "d8adc372-a690-5980-8d09-270605905499",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Instagram Reels Transcript Scraper results to Google Sheets\n\n### How it works\nFor teams that want audio minutes in a spreadsheet. Every day at 07:00, the workflow runs the [Instagram Reels Transcript Scraper](https://apify.com/aurelix/instagram-reels-transcripts) Actor on Apify and runs the Actor with your input and appends only audio minutes that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "b10fa824-4d68-5c28-acc0-4c60fbc394dc",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "9e936e52-0f8e-52d1-acc9-28864c33b454",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: username, posted_at, duration_seconds, language, hook, text.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "f8c41656-a87b-58a1-90f1-d18bd894d518",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fc12dd53-a462-5a3e-8af1-2ebea0dd44ad",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "678f0812-d596-5964-91f5-91572c34c875",
+              "name": "input",
+              "value": "{\"reelUrls\": [\"https://www.instagram.com/reel/DfhyUf-vhkA/\"], \"incremental\": true, \"stateKey\": \"n8n-instagram-reels-transcripts\"}",
+              "type": "object"
+            },
+            {
+              "id": "da81174a-5428-53e8-9542-e494c9543ffc",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "b774ccca-7dd6-5274-9ffe-ce3ee76d8b3b",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "561e17e7-8dbb-5c14-baed-343c4eb00e8b",
+              "name": "sheetTab",
+              "value": "Instagram Reels Transcript Scr",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ef941132-6bae-52d6-9d67-150493adf525",
+      "name": "Run Instagram Reels Transcript Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "dMhIjhTPVjw3sRYhu",
+          "cachedResultName": "Instagram Reels Transcript Scraper (aurelix/instagram-reels-transcripts)",
+          "cachedResultUrl": "https://console.apify.com/actors/dMhIjhTPVjw3sRYhu/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 2048,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "ae609560-114f-5c60-87ff-4568765e47b1",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { username: Array.isArray(p.username) ? p.username.join(', ') : (p.username ?? ''), posted_at: Array.isArray(p.posted_at) ? p.posted_at.join(', ') : (p.posted_at ?? ''), duration_seconds: Array.isArray(p.duration_seconds) ? p.duration_seconds.join(', ') : (p.duration_seconds ?? ''), language: Array.isArray(p.language) ? p.language.join(', ') : (p.language ?? ''), hook: Array.isArray(p.hook) ? p.hook.join(', ') : (p.hook ?? ''), text: Array.isArray(p.text) ? p.text.join(', ') : (p.text ?? '') } }));"
+      }
+    },
+    {
+      "id": "2d1fe0ca-bbd2-5f02-96ff-4142281ff6d7",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_at",
+              "displayName": "posted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duration_seconds",
+              "displayName": "duration_seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Instagram Reels Transcript Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Instagram Reels Transcript Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
