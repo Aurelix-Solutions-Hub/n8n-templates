@@ -1,0 +1,308 @@
+{
+  "name": "Daily Canada Building Permits results to Google Sheets",
+  "nodes": [
+    {
+      "id": "8b4c18f9-4bf6-56c2-a9d3-59186d4e9943",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Canada Building Permits results to Google Sheets\n\n### How it works\nFor teams that want applications in a spreadsheet. Every day at 07:00, the workflow runs the [Canada Building Permits](https://apify.com/aurelix/canada-building-permits-scraper) Actor on Apify and runs the Actor with your input and appends only applications that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "3db0a38a-a83d-5649-90b1-2d4e9d1059f9",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "3e1260d6-08a4-58d1-925c-735650990a6c",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: city, application_number, application_type, address, status, issued_date, applicant, contractor_company.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "d5a43a09-e5aa-5bba-bdc2-1d8a713ef9fc",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2c845be3-d58d-5cca-9184-cddb758d1e27",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8762673b-5836-5558-a4e3-5a02363be6f6",
+              "name": "input",
+              "value": "{\"cities\": [\"toronto-building\", \"calgary-building\", \"toronto\"], \"daysBack\": 30, \"maxResultsPerCity\": 7, \"incremental\": true, \"stateKey\": \"n8n-canada-building-permits-scraper\"}",
+              "type": "object"
+            },
+            {
+              "id": "c5caa69e-72c4-5778-a3e8-c035e0a5ece9",
+              "name": "maxChargeUsd",
+              "value": 0.15,
+              "type": "number"
+            },
+            {
+              "id": "5c965b03-4a35-54ea-b8ec-0e0c3c167caf",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "b854d156-f145-54ea-a927-761ca1d4c004",
+              "name": "sheetTab",
+              "value": "Canada Building Permits",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f5808f92-e93f-509f-8039-d1abb5dba2db",
+      "name": "Run Canada Building Permits",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "SD9wyFFINxup3dcaQ",
+          "cachedResultName": "Canada Building Permits (aurelix/canada-building-permits-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/SD9wyFFINxup3dcaQ/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 512,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "bbbaffef-1514-5244-af2b-238bc0b4db15",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { city: Array.isArray(p.city) ? p.city.join(', ') : (p.city ?? ''), application_number: Array.isArray(p.application_number) ? p.application_number.join(', ') : (p.application_number ?? ''), application_type: Array.isArray(p.application_type) ? p.application_type.join(', ') : (p.application_type ?? ''), address: Array.isArray(p.address) ? p.address.join(', ') : (p.address ?? ''), status: Array.isArray(p.status) ? p.status.join(', ') : (p.status ?? ''), issued_date: Array.isArray(p.issued_date) ? p.issued_date.join(', ') : (p.issued_date ?? ''), applicant: Array.isArray(p.applicant) ? p.applicant.join(', ') : (p.applicant ?? ''), contractor_company: Array.isArray(p.contractor_company) ? p.contractor_company.join(', ') : (p.contractor_company ?? '') } }));"
+      }
+    },
+    {
+      "id": "1a08b05a-084f-55a1-885b-787fb2510a4e",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_number",
+              "displayName": "application_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_type",
+              "displayName": "application_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "issued_date",
+              "displayName": "issued_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "applicant",
+              "displayName": "applicant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contractor_company",
+              "displayName": "contractor_company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Canada Building Permits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Canada Building Permits": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
