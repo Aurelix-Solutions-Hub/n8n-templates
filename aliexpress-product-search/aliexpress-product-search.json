@@ -1,0 +1,365 @@
+{
+  "name": "Weekly AliExpress product research to Google Sheets",
+  "nodes": [
+    {
+      "id": "fd7375f3-4fc8-5350-8f32-ed9c2baf6dad",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Weekly AliExpress product research to Google Sheets\n\n### How it works\nFor dropshippers and e-commerce sellers researching products. Every Monday at 08:00, the workflow runs the [AliExpress Scraper](https://apify.com/aurelix/aliexpress-product-search) Actor on Apify and searches AliExpress for your keywords sorted by orders, and appends only products not seen in earlier runs (price, discount, rating, units sold, ship-from) to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Tested with `@apify/n8n-nodes-apify` 0.9.0 on n8n 2.46; install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nAbout $0.055 per run at most on Apify's free plan for 30 products (one keyword); `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nAdd keywords to `queries`, switch the `sort` in the Apify node's JSON to `price-asc`, or filter on `sold_count` in the Code node to keep only proven sellers.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "1845bf93-d021-516b-93c5-bd28ae49c7b4",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "89cf7af7-f2c2-59a5-9f7b-cdf9aaaa69d9",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: scraped_at, query, position, title, price, original_price, discount_pct, currency, rating, sold_count, ship_from, product_url.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "e8e03cf4-50ca-5086-bd0b-8f98d29c3f3a",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "15ba16ad-1fbd-5b05-9f66-02f8dc27cb79",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1379041f-e955-5061-9a61-137128d33478",
+              "name": "queries",
+              "value": "[\"phone case\"]",
+              "type": "array"
+            },
+            {
+              "id": "382a19ff-8a66-5d7f-97a7-53cef2ee0c77",
+              "name": "maxResultsPerQuery",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "57ff0557-c254-5e1a-8b5e-3ee9da98e9ac",
+              "name": "shipToCountry",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "fcabf216-e9e6-5ef3-a8af-b6c01b501af8",
+              "name": "currency",
+              "value": "USD",
+              "type": "string"
+            },
+            {
+              "id": "37213f74-3791-5a9f-ad0f-a3570553a39a",
+              "name": "maxChargeUsd",
+              "value": 0.2,
+              "type": "number"
+            },
+            {
+              "id": "8b29462a-6c22-53af-823d-73a260ca4b7f",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "e8a3127b-7c3f-52be-b564-f2667997c438",
+              "name": "sheetTab",
+              "value": "AliExpress",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e2bfbcd5-18d2-5166-8b46-b4d78489e1bf",
+      "name": "Run AliExpress Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "jmmmIAhiGhfenaCT0",
+          "cachedResultName": "AliExpress Scraper (aurelix/aliexpress-product-search)",
+          "cachedResultUrl": "https://console.apify.com/actors/jmmmIAhiGhfenaCT0/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({ queries: $json.queries, maxResultsPerQuery: $json.maxResultsPerQuery, maxPagesPerQuery: 1, sort: 'orders', shipToCountry: $json.shipToCountry, currency: $json.currency, incremental: true }) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "7a5ad21f-26d1-5f6d-92f6-507accdad8f6",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => p.product_id);\nreturn rows.map(p => ({ json: { scraped_at: Array.isArray(p.scraped_at) ? p.scraped_at.join(', ') : (p.scraped_at ?? ''), query: Array.isArray(p.query) ? p.query.join(', ') : (p.query ?? ''), position: Array.isArray(p.position) ? p.position.join(', ') : (p.position ?? ''), title: Array.isArray(p.title) ? p.title.join(', ') : (p.title ?? ''), price: Array.isArray(p.price) ? p.price.join(', ') : (p.price ?? ''), original_price: Array.isArray(p.original_price) ? p.original_price.join(', ') : (p.original_price ?? ''), discount_pct: Array.isArray(p.discount_pct) ? p.discount_pct.join(', ') : (p.discount_pct ?? ''), currency: Array.isArray(p.currency) ? p.currency.join(', ') : (p.currency ?? ''), rating: Array.isArray(p.rating) ? p.rating.join(', ') : (p.rating ?? ''), sold_count: Array.isArray(p.sold_count) ? p.sold_count.join(', ') : (p.sold_count ?? ''), ship_from: Array.isArray(p.ship_from) ? p.ship_from.join(', ') : (p.ship_from ?? ''), product_url: Array.isArray(p.product_url) ? p.product_url.join(', ') : (p.product_url ?? '') } }));"
+      }
+    },
+    {
+      "id": "bd38f700-15ec-5df1-a91a-8595bdee33cb",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "scraped_at",
+              "displayName": "scraped_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "original_price",
+              "displayName": "original_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "discount_pct",
+              "displayName": "discount_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sold_count",
+              "displayName": "sold_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ship_from",
+              "displayName": "ship_from",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product_url",
+              "displayName": "product_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run AliExpress Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run AliExpress Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
