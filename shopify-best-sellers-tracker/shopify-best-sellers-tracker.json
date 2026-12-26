@@ -1,0 +1,311 @@
+{
+  "name": "Weekly Shopify Best Sellers Tracker results to Google Sheets",
+  "nodes": [
+    {
+      "id": "f9d3a314-684f-5a81-81f2-36a5e8e040f9",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Weekly Shopify Best Sellers Tracker results to Google Sheets\n\n### How it works\nFor teams that want rows in a spreadsheet. Every Monday at 08:00, the workflow runs the [Shopify Best Sellers Tracker](https://apify.com/aurelix/shopify-best-sellers-tracker) Actor on Apify and runs the Actor with your input and appends the rows it returns to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "01355188-e048-5bef-9d49-5da0331b6358",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "4385cc24-9551-53f2-873c-d06b0f934c45",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: record_type, store_domain, rank, title, price_min, currency, available, best_sellers_source.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "671a26f5-ff31-5e4f-9dc5-a1ed7fcf1672",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c7421bd7-ccd7-5249-8baf-5495a79dee1b",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "027086ca-e64c-58e9-9574-91b7f0870cb8",
+              "name": "input",
+              "value": "{\"storeUrls\": [\"notebooktherapy.com\"], \"maxBestSellers\": 10, \"maxProductsPerStore\": 250}",
+              "type": "object"
+            },
+            {
+              "id": "58f628a8-7134-5983-a4d2-8bdfc52f9948",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "51c221ad-22bc-516a-93e0-61fa8d52aa93",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "b212f20c-633b-5b95-88e0-cce123811df3",
+              "name": "sheetTab",
+              "value": "Shopify Best Sellers Tracker",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4c346aa1-d94f-5e1c-bda7-7ced848459ce",
+      "name": "Run Shopify Best Sellers Tracker",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6mjDKuBnEvdsxaPbF",
+          "cachedResultName": "Shopify Best Sellers Tracker (aurelix/shopify-best-sellers-tracker)",
+          "cachedResultUrl": "https://console.apify.com/actors/6mjDKuBnEvdsxaPbF/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "867c61df-f7a9-5a53-bd5d-e1454a549c3a",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { record_type: Array.isArray(p.record_type) ? p.record_type.join(', ') : (p.record_type ?? ''), store_domain: Array.isArray(p.store_domain) ? p.store_domain.join(', ') : (p.store_domain ?? ''), rank: Array.isArray(p.rank) ? p.rank.join(', ') : (p.rank ?? ''), title: Array.isArray(p.title) ? p.title.join(', ') : (p.title ?? ''), price_min: Array.isArray(p.price_min) ? p.price_min.join(', ') : (p.price_min ?? ''), currency: Array.isArray(p.currency) ? p.currency.join(', ') : (p.currency ?? ''), available: Array.isArray(p.available) ? p.available.join(', ') : (p.available ?? ''), best_sellers_source: Array.isArray(p.best_sellers_source) ? p.best_sellers_source.join(', ') : (p.best_sellers_source ?? '') } }));"
+      }
+    },
+    {
+      "id": "255c2485-9624-507d-84b4-75841a27e5f0",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "record_type",
+              "displayName": "record_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "store_domain",
+              "displayName": "store_domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_min",
+              "displayName": "price_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "available",
+              "displayName": "available",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "best_sellers_source",
+              "displayName": "best_sellers_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Shopify Best Sellers Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Shopify Best Sellers Tracker": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
