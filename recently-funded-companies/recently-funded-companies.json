@@ -1,0 +1,317 @@
+{
+  "name": "Daily Recently Funded Companies API results to Google Sheets",
+  "nodes": [
+    {
+      "id": "f12a1b43-3ec3-5d9e-a249-8fa88bd400b3",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Recently Funded Companies API results to Google Sheets\n\n### How it works\nFor teams that want filings in a spreadsheet. Every day at 07:00, the workflow runs the [Recently Funded Companies API](https://apify.com/aurelix/recently-funded-companies) Actor on Apify and runs the Actor with your input and appends only filings that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "d7e4fbc2-8552-50c5-a28f-b053741bff94",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "5702b483-4d82-57c1-ae3f-5f2ad7f2cbb7",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: company_name, filing_date, state, industry_group, total_offering_amount, total_amount_sold, date_of_first_sale, signer_title, website.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "745cbecf-1f6b-5e36-b34e-3f4d07424671",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ff237958-ca3a-5056-af2a-f5d185f35ff6",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99546ef0-7940-5826-b08a-4e0188c5cf9e",
+              "name": "input",
+              "value": "{\"daysBack\": 7, \"maxResults\": 4, \"incremental\": true, \"stateKey\": \"n8n-recently-funded-companies\"}",
+              "type": "object"
+            },
+            {
+              "id": "56ffefc2-503a-5415-896c-45b2b52dd5ac",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "ca75838c-c2ff-5482-b15a-290b847df216",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "f8cf68e8-4730-5b4e-bdf5-bf7fd4dfe050",
+              "name": "sheetTab",
+              "value": "Recently Funded Companies API",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bbcbb859-b7e3-577a-9422-d063fe11bd52",
+      "name": "Run Recently Funded Companies API",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "5wdCfkbrhyrfNvGfU",
+          "cachedResultName": "Recently Funded Companies API (aurelix/recently-funded-companies)",
+          "cachedResultUrl": "https://console.apify.com/actors/5wdCfkbrhyrfNvGfU/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "b11c5e20-55b2-555d-a237-5ebd3fb926fe",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { company_name: Array.isArray(p.company_name) ? p.company_name.join(', ') : (p.company_name ?? ''), filing_date: Array.isArray(p.filing_date) ? p.filing_date.join(', ') : (p.filing_date ?? ''), state: Array.isArray(p.state) ? p.state.join(', ') : (p.state ?? ''), industry_group: Array.isArray(p.industry_group) ? p.industry_group.join(', ') : (p.industry_group ?? ''), total_offering_amount: Array.isArray(p.total_offering_amount) ? p.total_offering_amount.join(', ') : (p.total_offering_amount ?? ''), total_amount_sold: Array.isArray(p.total_amount_sold) ? p.total_amount_sold.join(', ') : (p.total_amount_sold ?? ''), date_of_first_sale: Array.isArray(p.date_of_first_sale) ? p.date_of_first_sale.join(', ') : (p.date_of_first_sale ?? ''), signer_title: Array.isArray(p.signer_title) ? p.signer_title.join(', ') : (p.signer_title ?? ''), website: Array.isArray(p.website) ? p.website.join(', ') : (p.website ?? '') } }));"
+      }
+    },
+    {
+      "id": "446ba2ab-0d30-54c6-8005-532d259a87ee",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "filing_date",
+              "displayName": "filing_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "industry_group",
+              "displayName": "industry_group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_offering_amount",
+              "displayName": "total_offering_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_amount_sold",
+              "displayName": "total_amount_sold",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date_of_first_sale",
+              "displayName": "date_of_first_sale",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "signer_title",
+              "displayName": "signer_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Recently Funded Companies API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Recently Funded Companies API": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
