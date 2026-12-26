@@ -1,0 +1,317 @@
+{
+  "name": "Daily New York Building Permits Scraper results to Google Sheets",
+  "nodes": [
+    {
+      "id": "c4826e04-289e-5777-a482-a875b3b8747d",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily New York Building Permits Scraper results to Google Sheets\n\n### How it works\nFor teams that want permits in a spreadsheet. Every day at 07:00, the workflow runs the [New York Building Permits Scraper](https://apify.com/aurelix/building-permits-scraper) Actor on Apify and runs the Actor with your input and appends only permits that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "5093ea76-8a65-523c-a50d-d16f598cc6c1",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "0cd39921-7e03-5529-a03a-15d8767226d0",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: city, permit_number, permit_type, address, valuation, issued_date, contractor_company, contractor_phone, owner_name.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "e958f1b9-a27a-557a-85e0-93a0567bf0a6",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "14964703-6dba-5f80-ab57-a016163fb388",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b7f2b7d7-b47e-5321-8d5a-37a9e12cffc6",
+              "name": "input",
+              "value": "{\"cities\": [\"seattle\", \"chicago\", \"austin\"], \"maxResultsPerCity\": 10, \"incremental\": true, \"stateKey\": \"n8n-building-permits-scraper\"}",
+              "type": "object"
+            },
+            {
+              "id": "a3c568ec-d415-57b5-aa9a-e8d0bea5d4e0",
+              "name": "maxChargeUsd",
+              "value": 0.15,
+              "type": "number"
+            },
+            {
+              "id": "dfff206f-855d-5a36-ae95-9703999978bf",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "4d2dd819-2a05-5ab7-bf73-c057086ac63d",
+              "name": "sheetTab",
+              "value": "New York Building Permits Scra",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8b671148-761f-5631-a106-c89e0b6c7ecb",
+      "name": "Run New York Building Permits Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Us8xgEzGbslTLwsMd",
+          "cachedResultName": "New York Building Permits Scraper (aurelix/building-permits-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/Us8xgEzGbslTLwsMd/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "84334d3f-e9ae-5a55-9511-0132727e3883",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { city: Array.isArray(p.city) ? p.city.join(', ') : (p.city ?? ''), permit_number: Array.isArray(p.permit_number) ? p.permit_number.join(', ') : (p.permit_number ?? ''), permit_type: Array.isArray(p.permit_type) ? p.permit_type.join(', ') : (p.permit_type ?? ''), address: Array.isArray(p.address) ? p.address.join(', ') : (p.address ?? ''), valuation: Array.isArray(p.valuation) ? p.valuation.join(', ') : (p.valuation ?? ''), issued_date: Array.isArray(p.issued_date) ? p.issued_date.join(', ') : (p.issued_date ?? ''), contractor_company: Array.isArray(p.contractor_company) ? p.contractor_company.join(', ') : (p.contractor_company ?? ''), contractor_phone: Array.isArray(p.contractor_phone) ? p.contractor_phone.join(', ') : (p.contractor_phone ?? ''), owner_name: Array.isArray(p.owner_name) ? p.owner_name.join(', ') : (p.owner_name ?? '') } }));"
+      }
+    },
+    {
+      "id": "10919d4a-1fa3-5917-b156-d6c541551cd8",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "permit_number",
+              "displayName": "permit_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "permit_type",
+              "displayName": "permit_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "valuation",
+              "displayName": "valuation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "issued_date",
+              "displayName": "issued_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contractor_company",
+              "displayName": "contractor_company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contractor_phone",
+              "displayName": "contractor_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner_name",
+              "displayName": "owner_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run New York Building Permits Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run New York Building Permits Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
