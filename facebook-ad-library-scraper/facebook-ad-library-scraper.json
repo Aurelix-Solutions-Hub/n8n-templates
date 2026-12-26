@@ -1,0 +1,341 @@
+{
+  "name": "Weekly competitor ads from the Facebook Ad Library to Google Sheets",
+  "nodes": [
+    {
+      "id": "43f9b4fa-f858-578f-a510-6adcd27dbbd7",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Weekly competitor ads from the Facebook Ad Library to Google Sheets\n\n### How it works\nFor marketers and agencies tracking competitors' Meta ads. Every Monday at 08:00, the workflow runs the [Facebook Ad Library Scraper](https://apify.com/aurelix/facebook-ad-library-scraper) Actor on Apify and searches the Facebook Ad Library for your competitors' names or keywords and appends only ads not seen in earlier runs (page, ad text, start date, platforms, landing page, Ad Library link) to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Tested with `@apify/n8n-nodes-apify` 0.9.0 on n8n 2.46; install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nAbout $0.024 per run at most on Apify's free plan for 30 ads (one search); `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nUse `country: 'ALL'` for every country, `activeStatus: 'all'` in the Apify node's JSON to include stopped ads, or swap the Sheets node for Slack to get new ads as messages.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "f39f7ea6-3e0e-5e33-bd27-330b49a6344f",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "da60bc8d-0523-5f47-ba4e-ac5e3b5b7847",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: scraped_at, page_name, ad_text, title, start_date, platforms, display_format, cta_text, link_url, ad_library_url.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "f41ebf30-3963-5e36-9199-5a37bd2a9fcd",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fce0199b-5ff0-5b13-a1c0-321bbdc51cdf",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "594ebdc7-e3c3-5555-9e39-dee79e66c4b2",
+              "name": "queries",
+              "value": "[\"your competitor\"]",
+              "type": "array"
+            },
+            {
+              "id": "7cc65ac1-2b7b-5c4e-ac9c-b633089f7ea4",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "93ed12de-641f-5278-a56f-6e22f403955e",
+              "name": "maxResultsPerQuery",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "392b68b2-d279-5109-86bd-fdf8c87e3bfa",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "5c58ebea-6d7e-5192-9163-edb06af1de95",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "6275194d-85dd-5f34-98d3-6766cc79466a",
+              "name": "sheetTab",
+              "value": "Competitor ads",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "01abd59e-5a42-5c54-b963-1d445da68c5a",
+      "name": "Run Facebook Ad Library Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "WrqEXM79iCQCXEYvq",
+          "cachedResultName": "Facebook Ad Library Scraper (aurelix/facebook-ad-library-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/WrqEXM79iCQCXEYvq/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({ queries: $json.queries, country: $json.country, activeStatus: 'active', maxResultsPerQuery: $json.maxResultsPerQuery, incremental: true }) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "c04d22cc-1a75-5b9b-8d43-3169360e77b3",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => p.ad_id);\nreturn rows.map(p => ({ json: { scraped_at: Array.isArray(p.scraped_at) ? p.scraped_at.join(', ') : (p.scraped_at ?? ''), page_name: Array.isArray(p.page_name) ? p.page_name.join(', ') : (p.page_name ?? ''), ad_text: Array.isArray(p.ad_text) ? p.ad_text.join(', ') : (p.ad_text ?? ''), title: Array.isArray(p.title) ? p.title.join(', ') : (p.title ?? ''), start_date: Array.isArray(p.start_date) ? p.start_date.join(', ') : (p.start_date ?? ''), platforms: Array.isArray(p.platforms) ? p.platforms.join(', ') : (p.platforms ?? ''), display_format: Array.isArray(p.display_format) ? p.display_format.join(', ') : (p.display_format ?? ''), cta_text: Array.isArray(p.cta_text) ? p.cta_text.join(', ') : (p.cta_text ?? ''), link_url: Array.isArray(p.link_url) ? p.link_url.join(', ') : (p.link_url ?? ''), ad_library_url: Array.isArray(p.ad_library_url) ? p.ad_library_url.join(', ') : (p.ad_library_url ?? '') } }));"
+      }
+    },
+    {
+      "id": "f981f1ef-24a7-5080-ad96-cdf822b35579",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "scraped_at",
+              "displayName": "scraped_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "page_name",
+              "displayName": "page_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ad_text",
+              "displayName": "ad_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "platforms",
+              "displayName": "platforms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "display_format",
+              "displayName": "display_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cta_text",
+              "displayName": "cta_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link_url",
+              "displayName": "link_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ad_library_url",
+              "displayName": "ad_library_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Facebook Ad Library Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Facebook Ad Library Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
