@@ -1,0 +1,240 @@
+{
+  "name": "Weekly government tenders email alert (SAM.gov, CanadaBuys, TED)",
+  "nodes": [
+    {
+      "id": "c4bef4f1-7a80-58ae-8b48-cada95095131",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Weekly government tenders email alert (SAM.gov, CanadaBuys, TED)\n\n### How it works\nFor companies that bid on public contracts. Every Monday at 08:00, the workflow runs the [Government Tenders Scraper](https://apify.com/aurelix/government-tenders-scraper) Actor on Apify and reads the last 7 days of official tender notices from SAM.gov, CanadaBuys and TED, keeps those matching your keywords and not sent before, and emails a digest (title, buyer, country, closing date, value, link).\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Tested with `@apify/n8n-nodes-apify` 0.9.0 on n8n 2.46; install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create an **SMTP** credential and select it on **Send digest email** (or swap the node for Gmail / Outlook).\n3. Open **Set search** and change the values: what to search, the email target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nAbout $0.066 per run at most on Apify's free plan for up to 30 tenders (10 per source); `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nNarrow with `countries`, `naicsCodes`, `unspscCodes` or `cpvCodes` in the Apify node's JSON, or switch to a daily schedule with `daysBack: 1`.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "a1432304-9eb2-51b5-9166-5fb98b31a7b1",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "29fe7827-f997-5c5c-b7e3-ab6f2395ce54",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to email. Nothing is sent when there is nothing new.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "dc4bad37-798d-537b-86f8-0f871c3505bc",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4110b85f-5d7a-5485-b0ed-3720274084d0",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4c1d3960-87cb-5ddd-8deb-ccf9f0cd2cf1",
+              "name": "keywords",
+              "value": "[\"software\"]",
+              "type": "array"
+            },
+            {
+              "id": "b09fc995-e525-5de5-b6c1-d9e069c3e5b3",
+              "name": "sources",
+              "value": "[\"sam.gov\", \"canadabuys\", \"ted\"]",
+              "type": "array"
+            },
+            {
+              "id": "0ba9876d-d2d6-5e6e-86a7-c70c577e2d66",
+              "name": "maxResultsPerSource",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "a8f6c3eb-9f50-5e64-8010-4d6f02539083",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "485764bf-0a0a-54e9-afdf-9614c0d9903b",
+              "name": "fromEmail",
+              "value": "alerts@example.com",
+              "type": "string"
+            },
+            {
+              "id": "fb2cca13-de07-5166-96e4-2bbadcdf0e29",
+              "name": "toEmail",
+              "value": "you@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "58d3a642-d7fb-5b66-b77e-ff687d091a5d",
+      "name": "Run Government Tenders Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "H9sUbeigs6iQmydsl",
+          "cachedResultName": "Government Tenders Scraper (aurelix/government-tenders-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/H9sUbeigs6iQmydsl/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({ sources: $json.sources, keywords: $json.keywords, daysBack: 7, openOnly: true, maxResultsPerSource: $json.maxResultsPerSource, includeDescription: false, incremental: true }) }}",
+        "memory": 512,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "a873e9b5-9c07-5b17-b07b-b5610613f2f7",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => p.tender_id);\nif (!rows.length) return [];\nconst items = rows.map(p => `<li><a href=\"${p.url}\">${p.title}</a> | ${p.buyer ?? ''} (${p.country ?? ''}) | closes ${p.closes_at ?? 'n/a'} | ${p.value ? p.value + ' ' + (p.currency ?? '') : 'value not stated'}</li>`).join('');\nreturn [{ json: { subject: `New government tenders: ${rows.length}`, html: `<h3>New government tenders</h3><ul>${items}</ul>` } }];"
+      }
+    },
+    {
+      "id": "d383a201-dfac-5235-b0ed-8b175d9d5354",
+      "name": "Send digest email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "parameters": {
+        "fromEmail": "={{ $('Set search').first().json.fromEmail }}",
+        "toEmail": "={{ $('Set search').first().json.toEmail }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Government Tenders Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Government Tenders Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Send digest email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
