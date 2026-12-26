@@ -1,0 +1,347 @@
+{
+  "name": "Daily Google Maps business leads to Google Sheets",
+  "nodes": [
+    {
+      "id": "2312e801-9ee1-554f-b5f0-a16d9de4b489",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Google Maps business leads to Google Sheets\n\n### How it works\nFor agencies, freelancers and B2B sales teams building local lead lists. Every day at 07:00, the workflow runs the [Google Maps Scraper](https://apify.com/aurelix/google-maps-scraper) Actor on Apify and searches Google Maps for a business type in your cities and writes only businesses not returned before (name, phone, website, address, rating) to a Google Sheet, one row per business.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Tested with `@apify/n8n-nodes-apify` 0.9.0 on n8n 2.46; install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nAbout $0.018 per run at most on Apify's free plan for 20 places (one search term, one city); `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nSet `enrichWebsiteContacts: true` in the Apify node's JSON to add emails and social profiles read from each business's own website (charged only when found). Add cities to `locations` to cover a region in one run.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "290536ac-cf84-51de-b671-da173b670c2a",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "a647f8c2-4702-5153-9add-355ac92d00c7",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: scraped_at, name, category, phone, website, address, city, rating, review_count, google_maps_url, place_id.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "ace95e4f-fa86-5689-a1f2-2601af7a2152",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "142240f2-7330-5e6b-970a-062782738645",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cee918d-442a-5bdb-a4bc-2fc11626faf3",
+              "name": "searchTerms",
+              "value": "[\"plumber\"]",
+              "type": "array"
+            },
+            {
+              "id": "3effc5f6-a538-5548-a823-af2f78ee7303",
+              "name": "locations",
+              "value": "[\"Toronto ON\"]",
+              "type": "array"
+            },
+            {
+              "id": "c1ab364e-727d-51d9-b8d3-ac8114775bb7",
+              "name": "maxResultsPerSearch",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "692a2db8-d90f-5cb2-ac5d-8569977571bd",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "060ca525-28b5-5275-9aab-3b9b99ca8837",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "d8468bac-1bf1-5e07-90a5-0ab9bf647574",
+              "name": "sheetTab",
+              "value": "Leads",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8885f226-3491-597d-9c03-097b22b74a31",
+      "name": "Run Google Maps Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ldJmkkq2Q5dBhMyU9",
+          "cachedResultName": "Google Maps Scraper (aurelix/google-maps-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/ldJmkkq2Q5dBhMyU9/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({ searchTerms: $json.searchTerms, locations: $json.locations, maxResultsPerSearch: $json.maxResultsPerSearch, enrichWebsiteContacts: false, incremental: true }) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "4b933441-9194-57d6-b227-7fd968d6eebe",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => p.place_id);\nreturn rows.map(p => ({ json: { scraped_at: Array.isArray(p.scraped_at) ? p.scraped_at.join(', ') : (p.scraped_at ?? ''), name: Array.isArray(p.name) ? p.name.join(', ') : (p.name ?? ''), category: Array.isArray(p.category) ? p.category.join(', ') : (p.category ?? ''), phone: Array.isArray(p.phone) ? p.phone.join(', ') : (p.phone ?? ''), website: Array.isArray(p.website) ? p.website.join(', ') : (p.website ?? ''), address: Array.isArray(p.address) ? p.address.join(', ') : (p.address ?? ''), city: Array.isArray(p.city) ? p.city.join(', ') : (p.city ?? ''), rating: Array.isArray(p.rating) ? p.rating.join(', ') : (p.rating ?? ''), review_count: Array.isArray(p.review_count) ? p.review_count.join(', ') : (p.review_count ?? ''), google_maps_url: Array.isArray(p.google_maps_url) ? p.google_maps_url.join(', ') : (p.google_maps_url ?? ''), place_id: Array.isArray(p.place_id) ? p.place_id.join(', ') : (p.place_id ?? '') } }));"
+      }
+    },
+    {
+      "id": "28660865-ad11-52dd-9403-4a50ab6eb2dd",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "scraped_at",
+              "displayName": "scraped_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_count",
+              "displayName": "review_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "google_maps_url",
+              "displayName": "google_maps_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "place_id",
+              "displayName": "place_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Google Maps Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Google Maps Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
