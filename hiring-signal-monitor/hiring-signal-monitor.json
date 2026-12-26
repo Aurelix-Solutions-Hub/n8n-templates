@@ -1,0 +1,320 @@
+{
+  "name": "Weekly Career Page Jobs Scraper results to Google Sheets",
+  "nodes": [
+    {
+      "id": "c3d48888-9184-5b57-81b8-c6a9d0a358f7",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Weekly Career Page Jobs Scraper results to Google Sheets\n\n### How it works\nFor teams that want company checks in a spreadsheet. Every Monday at 08:00, the workflow runs the [Career Page Jobs Scraper](https://apify.com/aurelix/hiring-signal-monitor) Actor on Apify and runs the Actor with your input and appends the company checks it returns to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "1cce9b39-53c6-543f-a802-04839f95a1b3",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "529708b1-02d9-5d7c-814c-75c3f1a11456",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: company, ats, open_roles, new_roles, removed_roles, reposted_roles, net_change, new_roles_7d, new_roles_30d.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "d3d6a8fc-d934-5572-a333-317196f2f926",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c10b891c-289d-5a10-b05f-ab191467b2a9",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c87d9916-8d46-53b4-b829-86529bafad41",
+              "name": "input",
+              "value": "{\"companies\": [\"stripe.com\", \"https://jobs.lever.co/spotify\", \"https://jobs.ashbyhq.com/notion\", \"https://apply.workable.com/huggingface\", \"https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite\"], \"watchlistId\": \"my-watchlist\"}",
+              "type": "object"
+            },
+            {
+              "id": "64950096-b9a4-5a23-bb97-e708ce92db60",
+              "name": "maxChargeUsd",
+              "value": 0.15,
+              "type": "number"
+            },
+            {
+              "id": "8efe99a4-27cc-5227-b49f-180c3aa63286",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "123049ff-e579-51e6-9105-2c488aba5422",
+              "name": "sheetTab",
+              "value": "Career Page Jobs Scraper",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b5191571-1759-53ed-8b4f-c027dc473d6f",
+      "name": "Run Career Page Jobs Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "xHHnKu6Cha0THM66P",
+          "cachedResultName": "Career Page Jobs Scraper (aurelix/hiring-signal-monitor)",
+          "cachedResultUrl": "https://console.apify.com/actors/xHHnKu6Cha0THM66P/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 512,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "9f385af7-e3ae-577c-b364-055eb0d29fd9",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { company: Array.isArray(p.company) ? p.company.join(', ') : (p.company ?? ''), ats: Array.isArray(p.ats) ? p.ats.join(', ') : (p.ats ?? ''), open_roles: Array.isArray(p.open_roles) ? p.open_roles.join(', ') : (p.open_roles ?? ''), new_roles: Array.isArray(p.new_roles) ? p.new_roles.join(', ') : (p.new_roles ?? ''), removed_roles: Array.isArray(p.removed_roles) ? p.removed_roles.join(', ') : (p.removed_roles ?? ''), reposted_roles: Array.isArray(p.reposted_roles) ? p.reposted_roles.join(', ') : (p.reposted_roles ?? ''), net_change: Array.isArray(p.net_change) ? p.net_change.join(', ') : (p.net_change ?? ''), new_roles_7d: Array.isArray(p.new_roles_7d) ? p.new_roles_7d.join(', ') : (p.new_roles_7d ?? ''), new_roles_30d: Array.isArray(p.new_roles_30d) ? p.new_roles_30d.join(', ') : (p.new_roles_30d ?? '') } }));"
+      }
+    },
+    {
+      "id": "886893d5-93f1-599c-a4a7-211097f81e2f",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ats",
+              "displayName": "ats",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "open_roles",
+              "displayName": "open_roles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "new_roles",
+              "displayName": "new_roles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "removed_roles",
+              "displayName": "removed_roles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reposted_roles",
+              "displayName": "reposted_roles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "net_change",
+              "displayName": "net_change",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "new_roles_7d",
+              "displayName": "new_roles_7d",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "new_roles_30d",
+              "displayName": "new_roles_30d",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Career Page Jobs Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Career Page Jobs Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
