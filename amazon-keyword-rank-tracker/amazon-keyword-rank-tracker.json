@@ -1,0 +1,302 @@
+{
+  "name": "Weekly Amazon Keyword Rank Tracker results to Google Sheets",
+  "nodes": [
+    {
+      "id": "668c2deb-bb08-55c7-bbc3-742faa587ce8",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Weekly Amazon Keyword Rank Tracker results to Google Sheets\n\n### How it works\nFor teams that want results pages in a spreadsheet. Every Monday at 08:00, the workflow runs the [Amazon Keyword Rank Tracker](https://apify.com/aurelix/amazon-keyword-rank-tracker) Actor on Apify and runs the Actor with your input and appends the results pages it returns to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "745d0622-8881-5eeb-aad2-a443d5c8d388",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "e16e003f-2c2f-5ed6-8c87-1a2d19cd60dc",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: keyword, asin, found, organic_position, organic_positions, previous_organic_range, changed.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc735dc9-5868-5d05-86ee-96e902830979",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "585e7d9f-d0ba-54e8-9e2e-018885f1388c",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cd551f09-d28c-5c71-bc9a-4f2e4f4e7e7e",
+              "name": "input",
+              "value": "{\"tracks\": [\"yoga mat | B07H9PDL2Y, B0DG3WYD54\"], \"marketplace\": \"com\", \"maxPages\": 1, \"samples\": 3}",
+              "type": "object"
+            },
+            {
+              "id": "034bfc2d-8ec6-5429-9643-fae639b2f73a",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "275e5644-d481-5ab1-98ec-8c65f57c0315",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "44e08b51-d45d-5673-9fba-818e731eed63",
+              "name": "sheetTab",
+              "value": "Amazon Keyword Rank Tracker",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4852704b-0e3f-5e3a-a29c-b0d6aed89c1b",
+      "name": "Run Amazon Keyword Rank Tracker",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vk5N7e5vRU4YiN9iY",
+          "cachedResultName": "Amazon Keyword Rank Tracker (aurelix/amazon-keyword-rank-tracker)",
+          "cachedResultUrl": "https://console.apify.com/actors/vk5N7e5vRU4YiN9iY/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "0a202bda-db65-52ea-9c98-949c9f55b919",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { keyword: Array.isArray(p.keyword) ? p.keyword.join(', ') : (p.keyword ?? ''), asin: Array.isArray(p.asin) ? p.asin.join(', ') : (p.asin ?? ''), found: Array.isArray(p.found) ? p.found.join(', ') : (p.found ?? ''), organic_position: Array.isArray(p.organic_position) ? p.organic_position.join(', ') : (p.organic_position ?? ''), organic_positions: Array.isArray(p.organic_positions) ? p.organic_positions.join(', ') : (p.organic_positions ?? ''), previous_organic_range: Array.isArray(p.previous_organic_range) ? p.previous_organic_range.join(', ') : (p.previous_organic_range ?? ''), changed: Array.isArray(p.changed) ? p.changed.join(', ') : (p.changed ?? '') } }));"
+      }
+    },
+    {
+      "id": "21e84202-80bf-597e-bcab-9ae3309ebf1d",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "found",
+              "displayName": "found",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "organic_position",
+              "displayName": "organic_position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "organic_positions",
+              "displayName": "organic_positions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "previous_organic_range",
+              "displayName": "previous_organic_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "changed",
+              "displayName": "changed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Amazon Keyword Rank Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Amazon Keyword Rank Tracker": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
