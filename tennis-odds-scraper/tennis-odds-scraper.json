@@ -1,0 +1,326 @@
+{
+  "name": "Daily Tennis Odds Scraper results to Google Sheets",
+  "nodes": [
+    {
+      "id": "c0ead915-dd43-5237-aaef-b0cdd8e49dd7",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Tennis Odds Scraper results to Google Sheets\n\n### How it works\nFor teams that want matches in a spreadsheet. Every day at 07:00, the workflow runs the [Tennis Odds Scraper](https://apify.com/aurelix/tennis-odds-scraper) Actor on Apify and runs the Actor with your input and appends only matches that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "41316072-fbf4-5c29-a43c-46d674489233",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "1b6e3a5d-5f2d-59a0-bc05-ee87a652ada8",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: player1, player2, score, closing_avg_p1, closing_avg_p2, implied_prob_p1, tournament, round, surface, bookmakers_count.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "af2d3e9f-9eb7-5716-b169-09d5932b6904",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "21383610-48fc-593e-8456-013fb7a2680b",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a8346578-027d-5c98-8b93-96eb7e3c5a93",
+              "name": "input",
+              "value": "{\"mode\": \"results\", \"maxResults\": 20, \"incremental\": true, \"stateKey\": \"n8n-tennis-odds-scraper\"}",
+              "type": "object"
+            },
+            {
+              "id": "a4392694-7278-5d16-92ed-2c13dac59a3b",
+              "name": "maxChargeUsd",
+              "value": 0.15,
+              "type": "number"
+            },
+            {
+              "id": "c8e14089-105a-5159-8e00-3c4ad6ac8db6",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "f2cf865d-1a2e-568a-801c-125a36a0e8ea",
+              "name": "sheetTab",
+              "value": "Tennis Odds Scraper",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bf30ea85-3655-533f-b7d2-328d4abcb794",
+      "name": "Run Tennis Odds Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "wcHzvnKrHfWSyqyC9",
+          "cachedResultName": "Tennis Odds Scraper (aurelix/tennis-odds-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/wcHzvnKrHfWSyqyC9/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "3eb464f7-3d44-5d04-b5f2-012ad1286035",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { player1: Array.isArray(p.player1) ? p.player1.join(', ') : (p.player1 ?? ''), player2: Array.isArray(p.player2) ? p.player2.join(', ') : (p.player2 ?? ''), score: Array.isArray(p.score) ? p.score.join(', ') : (p.score ?? ''), closing_avg_p1: Array.isArray(p.closing_avg_p1) ? p.closing_avg_p1.join(', ') : (p.closing_avg_p1 ?? ''), closing_avg_p2: Array.isArray(p.closing_avg_p2) ? p.closing_avg_p2.join(', ') : (p.closing_avg_p2 ?? ''), implied_prob_p1: Array.isArray(p.implied_prob_p1) ? p.implied_prob_p1.join(', ') : (p.implied_prob_p1 ?? ''), tournament: Array.isArray(p.tournament) ? p.tournament.join(', ') : (p.tournament ?? ''), round: Array.isArray(p.round) ? p.round.join(', ') : (p.round ?? ''), surface: Array.isArray(p.surface) ? p.surface.join(', ') : (p.surface ?? ''), bookmakers_count: Array.isArray(p.bookmakers_count) ? p.bookmakers_count.join(', ') : (p.bookmakers_count ?? '') } }));"
+      }
+    },
+    {
+      "id": "69502662-ee84-5812-a458-ca52c36fc749",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "player1",
+              "displayName": "player1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "player2",
+              "displayName": "player2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "closing_avg_p1",
+              "displayName": "closing_avg_p1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "closing_avg_p2",
+              "displayName": "closing_avg_p2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "implied_prob_p1",
+              "displayName": "implied_prob_p1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tournament",
+              "displayName": "tournament",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "round",
+              "displayName": "round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "surface",
+              "displayName": "surface",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bookmakers_count",
+              "displayName": "bookmakers_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Tennis Odds Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Tennis Odds Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
