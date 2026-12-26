@@ -1,0 +1,299 @@
+{
+  "name": "Daily Bulk TikTok Transcripts Scraper results to Google Sheets",
+  "nodes": [
+    {
+      "id": "5ec6a24e-cd3a-5bc3-b78b-41e1ec13cc53",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Bulk TikTok Transcripts Scraper results to Google Sheets\n\n### How it works\nFor teams that want videos in a spreadsheet. Every day at 07:00, the workflow runs the [Bulk TikTok Transcripts Scraper](https://apify.com/aurelix/tiktok-transcript-scraper) Actor on Apify and runs the Actor with your input and appends only videos that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "0d02675b-9e33-55cc-a0b2-6f46b5b5c66c",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "4223b225-8d5d-50b9-87c2-e10b1593b8a3",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: author_username, published_date, duration_seconds, view_count, language, is_auto_generated, transcript_text.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "48d747ab-b83c-5e95-bf08-d144dc09eb7e",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "62d709d4-069b-5b34-baf0-87f377de67d9",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de264512-d8ba-5060-b902-413ac7f66cf1",
+              "name": "input",
+              "value": "{\"videos\": [\"https://www.tiktok.com/@vicky.owens/video/7642780318604299542\"], \"incremental\": true, \"stateKey\": \"n8n-tiktok-transcript-scraper\"}",
+              "type": "object"
+            },
+            {
+              "id": "f76daad8-c92e-5ae1-82e6-66d99016ce35",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "7ab932a0-7561-567d-8e08-9b4e3c70437a",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "aded8b39-6258-52c8-8ab4-d290deb84881",
+              "name": "sheetTab",
+              "value": "Bulk TikTok Transcripts Scrape",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5d621175-3f2b-5b26-91d9-fd836deb2dee",
+      "name": "Run Bulk TikTok Transcripts Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1utW4vil3dRNQrzDy",
+          "cachedResultName": "Bulk TikTok Transcripts Scraper (aurelix/tiktok-transcript-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/1utW4vil3dRNQrzDy/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "6480b6fd-0002-573b-bea1-dad6920436ce",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { author_username: Array.isArray(p.author_username) ? p.author_username.join(', ') : (p.author_username ?? ''), published_date: Array.isArray(p.published_date) ? p.published_date.join(', ') : (p.published_date ?? ''), duration_seconds: Array.isArray(p.duration_seconds) ? p.duration_seconds.join(', ') : (p.duration_seconds ?? ''), view_count: Array.isArray(p.view_count) ? p.view_count.join(', ') : (p.view_count ?? ''), language: Array.isArray(p.language) ? p.language.join(', ') : (p.language ?? ''), is_auto_generated: Array.isArray(p.is_auto_generated) ? p.is_auto_generated.join(', ') : (p.is_auto_generated ?? ''), transcript_text: Array.isArray(p.transcript_text) ? p.transcript_text.join(', ') : (p.transcript_text ?? '') } }));"
+      }
+    },
+    {
+      "id": "0a5dcce3-c3f0-564f-9f78-42f647bd138a",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "author_username",
+              "displayName": "author_username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_date",
+              "displayName": "published_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duration_seconds",
+              "displayName": "duration_seconds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "view_count",
+              "displayName": "view_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_auto_generated",
+              "displayName": "is_auto_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transcript_text",
+              "displayName": "transcript_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Bulk TikTok Transcripts Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Bulk TikTok Transcripts Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
