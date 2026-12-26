@@ -1,0 +1,299 @@
+{
+  "name": "Daily TikTok Ads Library API results to Google Sheets",
+  "nodes": [
+    {
+      "id": "fc731fc5-71d8-5e69-9141-af8c195dac2d",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily TikTok Ads Library API results to Google Sheets\n\n### How it works\nFor teams that want ads in a spreadsheet. Every day at 07:00, the workflow runs the [TikTok Ads Library API](https://apify.com/aurelix/tiktok-ads-library-scraper) Actor on Apify and runs the Actor with your input and appends only ads that earlier runs did not return to a Google Sheet.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nPay per result plus a small start fee per run, at the prices on the Store page; `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nChange `input` in **Set search**: it is the same JSON as the Actor's Input tab on the Store page. Filter rows in the Code node to keep only what you need.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "9c30ad70-91e0-51f0-9616-65c1389b30a3",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "8d35f77e-2d31-5131-bc11-72980d3bad77",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: advertiser_name, ad_text, first_shown, last_shown, unique_users_seen, objective, landing_url.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "573d0135-a877-5349-b89a-06fd810ead34",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9bc01a91-13df-5b0f-b3b6-5407a288e13c",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a8f375b3-e282-5481-9c50-bf2fd2bebc2a",
+              "name": "input",
+              "value": "{\"queries\": [\"sneakers\"], \"maxResultsPerQuery\": 12, \"incremental\": true, \"stateKey\": \"n8n-tiktok-ads-library-scraper\"}",
+              "type": "object"
+            },
+            {
+              "id": "012c3b6f-4596-55e2-8631-dfed5754f561",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "6abbe9ae-7fa0-56a8-9c02-fbb29ac3736e",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "795b721c-e5db-5f49-a9f6-5bc24f035bd1",
+              "name": "sheetTab",
+              "value": "TikTok Ads Library API",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b8301cd4-98e7-5be1-88bc-ef50ffd37c7b",
+      "name": "Run TikTok Ads Library API",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "iZQQAgndOyQs0Nfw9",
+          "cachedResultName": "TikTok Ads Library API (aurelix/tiktok-ads-library-scraper)",
+          "cachedResultUrl": "https://console.apify.com/actors/iZQQAgndOyQs0Nfw9/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify($json.input) }}",
+        "memory": 2048,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "0f96fdd2-1f3f-5193-ba66-349ca770215a",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => !p.error_code && !p.error);\nreturn rows.map(p => ({ json: { advertiser_name: Array.isArray(p.advertiser_name) ? p.advertiser_name.join(', ') : (p.advertiser_name ?? ''), ad_text: Array.isArray(p.ad_text) ? p.ad_text.join(', ') : (p.ad_text ?? ''), first_shown: Array.isArray(p.first_shown) ? p.first_shown.join(', ') : (p.first_shown ?? ''), last_shown: Array.isArray(p.last_shown) ? p.last_shown.join(', ') : (p.last_shown ?? ''), unique_users_seen: Array.isArray(p.unique_users_seen) ? p.unique_users_seen.join(', ') : (p.unique_users_seen ?? ''), objective: Array.isArray(p.objective) ? p.objective.join(', ') : (p.objective ?? ''), landing_url: Array.isArray(p.landing_url) ? p.landing_url.join(', ') : (p.landing_url ?? '') } }));"
+      }
+    },
+    {
+      "id": "a7d5e4b4-32a6-5a6e-a6b7-6e5dd667c444",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "advertiser_name",
+              "displayName": "advertiser_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ad_text",
+              "displayName": "ad_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_shown",
+              "displayName": "first_shown",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_shown",
+              "displayName": "last_shown",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unique_users_seen",
+              "displayName": "unique_users_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "objective",
+              "displayName": "objective",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "landing_url",
+              "displayName": "landing_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run TikTok Ads Library API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run TikTok Ads Library API": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
