@@ -1,0 +1,356 @@
+{
+  "name": "Daily Amazon search rank tracker to Google Sheets",
+  "nodes": [
+    {
+      "id": "c5e66c11-02da-5092-918e-5ad3608e257f",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily Amazon search rank tracker to Google Sheets\n\n### How it works\nFor Amazon sellers and brands tracking where products rank for a keyword. Every day at 07:00, the workflow runs the [Amazon Product Search Scraper](https://apify.com/aurelix/amazon-product-search) Actor on Apify and runs your Amazon searches and appends a dated snapshot of the results (position, sponsored flag, title, price, rating, reviews, badges) to a Google Sheet, so you can chart rank over time.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Tested with `@apify/n8n-nodes-apify` 0.9.0 on n8n 2.46; install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Google Sheets OAuth2** credential and select it on **Append rows to sheet**. Make a sheet tab (name in the Set node) whose header row is the column list in the Deliver note.\n3. Open **Set search** and change the values: what to search, the Google Sheets target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nAbout $0.007 per run at most on Apify's free plan for 20 results (one keyword); `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nAdd keywords to `searches`, use `marketplace: 'ca'` for amazon.ca, or filter the Code node on your own ASINs to log only your products' positions.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "33fba420-5e22-5dbf-9e91-8e7e4419697d",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "526d424a-3b69-58c0-8e90-fa5c0bef285d",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Google Sheets. Nothing is sent when there is nothing new. Header row: scraped_at, search_keyword, position, organic_position, sponsored, asin, title, price, rating, reviews_count, badges, product_url.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "7165579f-c2ea-5de8-9804-ecb2fe414b82",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8ec67d38-70a0-5929-bcac-c35750c80bf8",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd743d57-e479-5685-9856-3e2412683ac7",
+              "name": "searches",
+              "value": "[\"coffee grinder\"]",
+              "type": "array"
+            },
+            {
+              "id": "601c839b-9ead-5dcd-9d95-ac97462087bb",
+              "name": "marketplace",
+              "value": "com",
+              "type": "string"
+            },
+            {
+              "id": "daaf9891-9982-55e7-ab9b-92cbc87780dd",
+              "name": "maxResultsPerSearch",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "ad6fe1ec-99b3-5c89-b3f8-12451bfcb3db",
+              "name": "maxChargeUsd",
+              "value": 0.05,
+              "type": "number"
+            },
+            {
+              "id": "789b7c0b-0ded-57e5-bd52-fb14f9084f0d",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+              "type": "string"
+            },
+            {
+              "id": "fa6f146c-176e-531e-bf0f-c8e02247ab42",
+              "name": "sheetTab",
+              "value": "Search ranks",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b07d70c9-ee2c-5c46-90f4-a2078ddfa35a",
+      "name": "Run Amazon Product Search Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ofbi2mI4Ybf92lioa",
+          "cachedResultName": "Amazon Product Search Scraper (aurelix/amazon-product-search)",
+          "cachedResultUrl": "https://console.apify.com/actors/ofbi2mI4Ybf92lioa/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({ searches: $json.searches, marketplace: $json.marketplace, maxResultsPerSearch: $json.maxResultsPerSearch, includeSponsored: true }) }}",
+        "memory": 512,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "84e8ae3d-4c76-56c0-9cd9-e5b12426ce01",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => p.asin);\nreturn rows.map(p => ({ json: { scraped_at: Array.isArray(p.scraped_at) ? p.scraped_at.join(', ') : (p.scraped_at ?? ''), search_keyword: Array.isArray(p.search_keyword) ? p.search_keyword.join(', ') : (p.search_keyword ?? ''), position: Array.isArray(p.position) ? p.position.join(', ') : (p.position ?? ''), organic_position: Array.isArray(p.organic_position) ? p.organic_position.join(', ') : (p.organic_position ?? ''), sponsored: Array.isArray(p.sponsored) ? p.sponsored.join(', ') : (p.sponsored ?? ''), asin: Array.isArray(p.asin) ? p.asin.join(', ') : (p.asin ?? ''), title: Array.isArray(p.title) ? p.title.join(', ') : (p.title ?? ''), price: Array.isArray(p.price) ? p.price.join(', ') : (p.price ?? ''), rating: Array.isArray(p.rating) ? p.rating.join(', ') : (p.rating ?? ''), reviews_count: Array.isArray(p.reviews_count) ? p.reviews_count.join(', ') : (p.reviews_count ?? ''), badges: Array.isArray(p.badges) ? p.badges.join(', ') : (p.badges ?? ''), product_url: Array.isArray(p.product_url) ? p.product_url.join(', ') : (p.product_url ?? '') } }));"
+      }
+    },
+    {
+      "id": "d4359e00-63ef-5546-a3af-2ca29429d6bd",
+      "name": "Append rows to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Set search').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "scraped_at",
+              "displayName": "scraped_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "search_keyword",
+              "displayName": "search_keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "organic_position",
+              "displayName": "organic_position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sponsored",
+              "displayName": "sponsored",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "asin",
+              "displayName": "asin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviews_count",
+              "displayName": "reviews_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "badges",
+              "displayName": "badges",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product_url",
+              "displayName": "product_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Amazon Product Search Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Amazon Product Search Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
