@@ -1,0 +1,227 @@
+{
+  "name": "Daily new Amazon Best Sellers entries to Slack",
+  "nodes": [
+    {
+      "id": "39e56904-771d-54ad-9a79-9c9e1a7ace4e",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        0
+      ],
+      "parameters": {
+        "content": "## Daily new Amazon Best Sellers entries to Slack\n\n### How it works\nFor Amazon sellers and product researchers watching a category. Every day at 07:00, the workflow runs the [Amazon Best Sellers Scraper](https://apify.com/aurelix/amazon-best-sellers) Actor on Apify and checks the Amazon Best Sellers list for your categories and posts the products that just entered the list (rank, title, price, rating, link) to a Slack channel; quiet days post nothing.\n\n### Setup\n1. Install the **Apify** node (verified community node: on n8n Cloud search *Apify* in the nodes panel and click Install; self-hosted: Settings > Community nodes > `@apify/n8n-nodes-apify`). Create an **Apify API** credential with your API token (Apify Console > Settings > API & Integrations) and select it on the Apify node. Tested with `@apify/n8n-nodes-apify` 0.9.0 on n8n 2.46; install guide: https://docs.apify.com/platform/integrations/n8n\n2. Create a **Slack** credential for a bot with `chat:write`, invite the bot to the channel set in the Set node, and select it on **Post to Slack**.\n3. Open **Set search** and change the values: what to search, the Slack target, and `maxChargeUsd`, the most one run may cost.\n4. Run once by hand, check the result, then activate.\n\n### Cost\nAbout $0.029 per run at most on Apify's free plan for up to 50 products (one category, one page); `maxChargeUsd` caps every run.\n\n### Limitations\nNeeds an Apify account (Apify bills the Actor's results to it) and the Apify community node. Runs that fail or hit `maxChargeUsd` stop the workflow at the Apify node; check the run in Apify Console.\n\n### Customization\nUse `listType: 'new-releases'` in the Apify node's JSON for the New Releases list, `amazonDomain` `ca`, `co.uk`, `de` and others for other marketplaces, or more categories in `categories`.",
+        "height": 860,
+        "width": 640
+      }
+    },
+    {
+      "id": "c65506ff-17ad-5199-af1f-b19da1bf845b",
+      "name": "Run the Actor",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        140
+      ],
+      "parameters": {
+        "content": "## Run the Actor\nEdit the search and the spend cap in **Set search**. The Apify node waits for the run and returns its results.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "466ea027-bbab-5f98-828d-bd03324f9354",
+      "name": "Deliver",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "content": "## Deliver\nKeep result rows, shape them and send them to Slack. Nothing is sent when there is nothing new.",
+        "height": 340,
+        "width": 540,
+        "color": 7
+      }
+    },
+    {
+      "id": "bf67d0ca-fec2-5084-ae0c-5a23f91a5540",
+      "name": "Every day at 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "381bde0c-4799-542f-a2a0-987fbf225611",
+      "name": "Set search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb098b8c-9c62-5e6e-96ba-919663e8b335",
+              "name": "categories",
+              "value": "[\"kitchen\"]",
+              "type": "array"
+            },
+            {
+              "id": "57426f70-b3d6-5b38-b71d-9e074818b701",
+              "name": "amazonDomain",
+              "value": "com",
+              "type": "string"
+            },
+            {
+              "id": "d9d86364-d80a-5529-adfb-866c21f250a2",
+              "name": "maxChargeUsd",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "f767ac2e-ac20-5605-9dcd-720b8cd0385c",
+              "name": "slackChannel",
+              "value": "#alerts",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1e0a6a33-f6c8-54b0-b0a0-939f3ad135b0",
+      "name": "Run Amazon Best Sellers Scraper",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "NETmBbX7fdm72qFIs",
+          "cachedResultName": "Amazon Best Sellers Scraper (aurelix/amazon-best-sellers)",
+          "cachedResultUrl": "https://console.apify.com/actors/NETmBbX7fdm72qFIs/input"
+        },
+        "actorInputMode": "json",
+        "customBody": "={{ JSON.stringify({ categories: $json.categories, amazonDomain: $json.amazonDomain, listType: 'bestsellers', maxPages: 1, onlyNewEntries: true }) }}",
+        "memory": 256,
+        "maxTotalChargeUsd": "={{ $json.maxChargeUsd }}"
+      }
+    },
+    {
+      "id": "d99d5a50-ce89-5db5-adf6-b1006363ecf4",
+      "name": "Shape results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(p => p.asin);\nif (!rows.length) return [];\nconst lines = rows.map(p => `#${p.rank} ${p.title} | ${p.price ?? ''} ${p.currency ?? ''} | ${p.rating ?? '-'}★ (${p.reviews_count ?? 0}) | <${p.product_url}|view>`);\nreturn [{ json: { text: `*New Amazon Best Sellers entries* (${rows.length})\\n` + lines.join('\\n') } }];"
+      }
+    },
+    {
+      "id": "b2c16273-0fb9-5d1a-8b67-e55e278dcde4",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set search').first().json.slackChannel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "unfurl_links": false
+        }
+      },
+      "position": [
+        1040,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 07:00": {
+      "main": [
+        [
+          {
+            "node": "Set search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set search": {
+      "main": [
+        [
+          {
+            "node": "Run Amazon Best Sellers Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Amazon Best Sellers Scraper": {
+      "main": [
+        [
+          {
+            "node": "Shape results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape results": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
